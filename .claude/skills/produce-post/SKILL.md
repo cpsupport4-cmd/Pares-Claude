@@ -1,20 +1,21 @@
 ---
 name: produce-post
-description: Generate a complete post package for one slot (monday / wednesday / friday). Runs Manager → Designer → Copywriter in sequence using local files and Claude vision. Run when user says "produce post <slot>" or "generate <slot> post".
+description: Generate a complete post package for one slot (monday / wednesday / friday). Runs Manager → Designer → Copywriter → Canva in sequence. Outputs caption, hashtags, files, and 3 editable Canva drafts. Run when user says "produce post <slot>" or "generate <slot> post".
 ---
 
 # produce-post
 
-Generates a ready-to-post Instagram package for one of the 3 content slots. Claude runs all three agent roles in sequence using only local files — no API key, no external services.
+Generates a ready-to-post Instagram package for one of the 3 content slots. Claude runs all roles in sequence using local files and Canva MCP — no separate API key needed.
 
 **Agent flow:**
 1. **Manager** — loads `config/strategy.json` + `config/brand.json`, defines the brief
-2. **Designer** — reads images from `assets/<slot>/`, scores each with vision, picks the best
-3. **Copywriter** — writes caption + hashtags, runs banned-phrase check, outputs files
+2. **Designer** — reads assets from `assets/<slot>/`, scores images with vision, picks the best
+3. **Copywriter** — writes caption + hashtags, runs banned-phrase check, writes output files
+4. **Canva** — generates 3 editable design drafts using the brand kit and slot prompt
 
 ## Required tools
 
-`Read`, `Write`, `Glob`, `Bash` (for asset copy step only)
+`Read`, `Write`, `Glob`, `Bash` (asset copy), Canva MCP: `generate-design`, `create-design-from-candidate`, `move-item-to-folder`
 
 ## Inputs
 
@@ -22,15 +23,19 @@ Generates a ready-to-post Instagram package for one of the 3 content slots. Clau
 - **special** (optional, friday only): Friday Special name to weave into copy
 - **week** (optional): ISO week override e.g. `2026-W25` — defaults to current Manila week
 
+---
+
 ## Steps
 
 ### 1. Load configs [Manager]
 
 Read both config files:
 - `config/strategy.json` → extract the entry for the given slot
-- `config/brand.json` → extract `restaurant`, `voice`, `banned_phrases`, `hashtags`
+- `config/brand.json` → extract `restaurant`, `voice`, `banned_phrases`, `hashtags`, `canva`
 
-From the slot entry extract: `id`, `name`, `drop_time_pht`, `assets_folder`, `visual_requirements`, `visual_scoring_rubric`, `copy_anchor`, `mandatory_cta`.
+From the slot entry extract: `id`, `name`, `drop_time_pht`, `assets_folder`, `visual_requirements`, `visual_scoring_rubric`, `copy_anchor`, `mandatory_cta`, `canva_prompt`.
+
+From brand extract: `canva.brand_kit_id`, `canva.destination_folder_id`, `canva.draft_count`.
 
 ### 2. Compute run metadata [Manager]
 
@@ -43,16 +48,11 @@ From the slot entry extract: `id`, `name`, `drop_time_pht`, `assets_folder`, `vi
 
 Use `Glob` to list files in `assets/{assets_folder}/` with extensions `.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`.
 
-**If no files found:** FAIL immediately —
-`"No images in assets/{assets_folder}/. Add photos there before running /produce-post {slot}."`
+- **Images found:** Use `Read` to view each image. Score 1–10 against the slot's `visual_scoring_rubric`. Write a 2–3 sentence visual description of the best one.
+- **Only video(s) found (e.g. .mp4):** Select the video as the asset. Note it's a video — vision scoring not applicable. Use the filename as context for the visual description.
+- **No files at all:** FAIL — `"No assets in assets/{assets_folder}/. Add a photo or video there before running /produce-post {slot}."`
 
-For each image file:
-1. Use `Read` to view the image — look at it directly using vision
-2. Score 1–10 against the slot's `visual_scoring_rubric` from strategy.json
-3. Write a 2–3 sentence visual description (used in copy step below)
-
-Select the highest-scoring image. Tiebreak: first alphabetically.
-Keep individual scores internal — do not print them to the user mid-run.
+Select the highest-scoring asset (or the only one available). Keep individual scores internal.
 
 ### 4. Write caption [Copywriter]
 
@@ -60,43 +60,39 @@ Build the caption in this exact order:
 
 ```
 {line 1: sensory hook}
-{line 2: sensory hook continued — OR omit if 1 line is enough}
+{line 2: optional second hook line}
 
 {mandatory_cta exactly as written in strategy.json}
 {restaurant.address} · Open {restaurant.operating_hours}
 ```
 
 Rules:
-- Hook must reference the selected image's visual description — make the reader feel the food/scene
-- Use the slot's `copy_anchor` as a starting point (not necessarily verbatim)
+- Hook references the selected asset's visual description
+- Use the slot's `copy_anchor` as a starting point
 - Filipino-English mix encouraged; short punchy sentences
-- If slot is `friday` and a `special` was provided, weave the special name into the hook or CTA naturally
-- Do NOT paraphrase the mandatory CTA — use the exact string from strategy.json
+- For friday slot with `special`, weave the special name in naturally
+- Do NOT paraphrase the mandatory CTA — use exact string from strategy.json
 
-**Banned-phrase check:**
-Scan the full caption (case-insensitive) against every entry in `brand.banned_phrases`.
-- Any match → revise caption immediately. Never ask the user. Retry until PASS.
-- Record final result as `"PASS"` or `"FAIL: '<phrase>'"`.
+**Banned-phrase check:** Scan caption (case-insensitive) against all entries in `brand.banned_phrases`. Any match → revise immediately, never ask the user. Record `"PASS"` or `"FAIL: '<phrase>'"`.
 
-**Overlay text:**
-One UPPERCASE phrase (max 4 words) the user can optionally overlay on the photo in Instagram or any editing app. Not part of the caption itself.
+**Overlay text:** One UPPERCASE phrase (max 4 words) for the user to optionally add on the design in Canva.
 
 ### 5. Build hashtags [Copywriter]
 
-Get the Manila ISO week number. Apply this formula to each pool:
+Get the Manila ISO week number. Apply rotation formula to each pool:
 
 ```
 start = (iso_week * 7) % len(pool)
 selected = pool[start : start + take]
 if len(selected) < take:
-    selected += pool[: take - len(selected)]   # wrap around to start
+    selected += pool[: take - len(selected)]   # wrap around
 ```
 
 Pull in this order — total = 15:
 
 | Source | Key in brand.json | Take |
 |--------|-------------------|------|
-| Brand anchors | `hashtags.brand_anchors` | 4 (always, no rotation) |
+| Brand anchors | `hashtags.brand_anchors` | 4 (no rotation) |
 | Food general | `hashtags.food_general` | 5 (rotated) |
 | Local | `hashtags.local` | 2 (rotated) |
 | Slot-specific | `hashtags.by_slot.{slot}` | 4 (rotated) |
@@ -108,27 +104,75 @@ Join all 15 with single spaces.
 Create `output/{week_string}-{slot}/` if it doesn't exist.
 
 Write:
-- `caption.txt` — caption text only (no hashtags)
-- `hashtags.txt` — all 15 hashtags on one line, space-separated
-- `post.txt` — IG-ready paste:
-  ```
-  {caption}
+- `caption.txt` — caption text only
+- `hashtags.txt` — 15 hashtags, space-separated
+- `post.txt` — IG-ready paste: `{caption}\n\n.\n.\n.\n\n{hashtags_string}`
+- `post_package.json` — full audit record (schema below — write an initial version now, update with Canva data after Step 7)
 
-  .
-  .
-  .
-
-  {hashtags_string}
-  ```
-- `post_package.json` — full audit record (schema at end of this file)
-
-Copy the selected asset into the output folder using Bash:
+Copy selected asset to output folder using Bash:
 ```bash
-cp "assets/{assets_folder}/{filename}" "output/{week_string}-{slot}/selected_asset{.ext}"
+cp "assets/{assets_folder}/{filename}" "output/{week_string}-{slot}/selected_asset.{ext}"
 ```
-If Bash cp fails on Windows, use PowerShell `Copy-Item` instead.
+If Bash cp fails on Windows, use `Copy-Item` via PowerShell.
 
-### 7. Report to user
+### 7. Generate Canva drafts [Canva]
+
+Create 3 editable Canva design variants for this post.
+
+**Note on local assets:** Local files cannot be uploaded to Canva via URL. Generate designs without the asset — Canva's AI will create food-relevant visuals. The user swaps in their actual photo/video when they open the design in Canva.
+
+**7a. Build the design prompt:**
+
+Start with the slot's `canva_prompt` from `config/strategy.json`. Append:
+- The generated overlay text: `"Text overlay: {overlay_text}"`
+- The caption first line: `"Caption: {first line of caption}"`
+- If friday + special: `"Feature: {special name}"`
+
+Example combined prompt:
+`"Pares restaurant Instagram food post, Clark Freeport Zone Pampanga. Filipino beef pares — rich brown broth... Text overlay: START THE WEEK RIGHT. Caption: Hot broth. Melt-in-your-mouth beef."`
+
+**7b. Call `generate-design`:**
+
+```
+design_type: "instagram_post"
+brand_kit_id: {brand.canva.brand_kit_id}
+query: {combined prompt from 7a}
+user_intent: "Generate 3 Pares restaurant Instagram post drafts for {slot} slot, week {week_string}"
+```
+
+**7c. Materialize 3 candidates:**
+
+From the `generate-design` response, take the first 3 candidate IDs. For each:
+
+1. Call `create-design-from-candidate`:
+   ```
+   job_id: {job_id from generate-design response}
+   candidate_id: {candidate_id}
+   user_intent: "Create editable Pares {slot} draft v{n} for {week_string}"
+   ```
+2. Capture the returned `design_id` and `edit_url`
+3. Call `move-item-to-folder`:
+   ```
+   item_id: {design_id}
+   to_folder_id: {brand.canva.destination_folder_id}
+   user_intent: "Move Pares {slot} draft to Original Pares folder"
+   ```
+
+If `generate-design` returns fewer than 3 candidates, materialize however many are available.
+
+**7d. Update `post_package.json`:**
+
+Add the `canva_designs` array to the already-written `post_package.json`:
+
+```json
+"canva_designs": [
+  { "index": 0, "design_id": "...", "edit_url": "...", "is_primary": true },
+  { "index": 1, "design_id": "...", "edit_url": "..." },
+  { "index": 2, "design_id": "...", "edit_url": "..." }
+]
+```
+
+### 8. Report to user
 
 ```
 ═══════════════════════════════════════════════════
@@ -136,20 +180,27 @@ If Bash cp fails on Windows, use PowerShell `Copy-Item` instead.
   Drop at {drop_time_pht} PHT · {week_string}
 ═══════════════════════════════════════════════════
 
-  ASSET    : {filename}  (score {score}/10)
+  ASSET    : {filename}  ({score}/10 or "video")
   OVERLAY  : {overlay_text}
 
   CAPTION:
 
-    {caption with real line breaks, indented}
+    {caption lines, indented}
 
   HASHTAGS ({count}):
     {first 70 chars}...
+
+  CANVA DRAFTS (open in Canva, add your photo/video, adjust text):
+    v1 (primary): {edit_url_0}
+    v2           : {edit_url_1}
+    v3           : {edit_url_2}
 
   STATUS   : {banned_phrase_check}
   OUTPUT   : output/{week_string}-{slot}/
 ═══════════════════════════════════════════════════
 ```
+
+---
 
 ## post_package.json schema
 
@@ -161,9 +212,9 @@ If Bash cp fails on Windows, use PowerShell `Copy-Item` instead.
   "slot_id": "01-mon-hunger",
   "drop_time_pht": "11:00",
   "asset": {
-    "source_path": "assets/monday-hunger/filename.jpg",
-    "output_path": "output/2026-W24-monday/selected_asset.jpg",
-    "score": 9,
+    "source_path": "assets/monday-hunger/filename.mp4",
+    "output_path": "output/2026-W24-monday/selected_asset.mp4",
+    "score": "9 or N/A for video",
     "reasoning": "one sentence",
     "visual_description": "2-3 sentences"
   },
@@ -171,16 +222,26 @@ If Bash cp fails on Windows, use PowerShell `Copy-Item` instead.
   "overlay_text": "START THE WEEK RIGHT",
   "hashtags": ["#Pares", "#ParesPH"],
   "hashtags_string": "#Pares #ParesPH ...",
-  "banned_phrase_check": "PASS"
+  "banned_phrase_check": "PASS",
+  "canva_designs": [
+    { "index": 0, "design_id": "DAHL...", "edit_url": "https://canva.com/design/...", "is_primary": true },
+    { "index": 1, "design_id": "DAHL...", "edit_url": "https://canva.com/design/..." },
+    { "index": 2, "design_id": "DAHL...", "edit_url": "https://canva.com/design/..." }
+  ]
 }
 ```
+
+---
 
 ## Failure modes
 
 | Failure | Action |
 |---------|--------|
-| No images in assets folder | FAIL — tell user which folder to add photos to |
+| No assets in folder | FAIL — tell user which folder to add files to |
 | Banned phrase in caption | Auto-revise until PASS — never ask user |
 | Config file missing | FAIL — tell user to check `config/` |
-| Image unreadable / corrupt | Skip it, warn user, continue with remaining |
-| Only 1 image and it's low score | Still use it — note the score in the summary |
+| Image unreadable | Skip, warn user, continue with others |
+| `generate-design` returns 0 candidates | Warn user, skip Canva step, rest of output still written |
+| `generate-design` returns fewer than 3 | Materialize however many exist, note count in report |
+| `create-design-from-candidate` fails | Log which variant failed, continue with the rest |
+| `move-item-to-folder` fails | Design still usable — note it's not in the folder, report the edit URL |

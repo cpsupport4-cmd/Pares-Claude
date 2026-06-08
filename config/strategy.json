@@ -11,7 +11,8 @@
       "visual_scoring_rubric": "10: hot steaming food, tight close-up, warm lighting, rich color. 7: good food shot, no steam. 4: food visible but wide/distant. 1: people/crowd shot with no food focus.",
       "copy_anchor": "Start the week right",
       "mandatory_cta": "Come in for lunch today!",
-      "mandatory_elements": ["anchor: start the week right", "mandatory CTA", "address", "operating hours"]
+      "mandatory_elements": ["anchor: start the week right", "mandatory CTA", "address", "operating hours"],
+      "canva_prompt": "Pares restaurant Instagram food post, Clark Freeport Zone Pampanga. Filipino beef pares — rich brown broth, tender braised beef, garlic fried rice, rising steam. Tight close-up food photography. Dark moody background, warm food lighting, gold and white text. Bold Filipino comfort food."
     },
     "wednesday": {
       "id": "02-wed-cravings",
@@ -24,7 +25,8 @@
       "visual_scoring_rubric": "10: extreme food close-up with steam/texture OR authentic kitchen action. 7: good food shot without steam. 4: food visible but not detailed. 1: generic wide shot.",
       "copy_anchor": "Midweek craving",
       "mandatory_cta": "Come in today!",
-      "mandatory_elements": ["craving-forward hook", "BTS or food detail angle", "mandatory CTA", "address", "operating hours"]
+      "mandatory_elements": ["craving-forward hook", "BTS or food detail angle", "mandatory CTA", "address", "operating hours"],
+      "canva_prompt": "Pares restaurant Instagram food post, Clark Freeport Zone Pampanga. Filipino beef pares close-up OR authentic BTS kitchen prep — ladling broth, plating, hands at work. Steam, texture, rich color. Dark background, warm amber lighting, gold text accents. Authentic Filipino restaurant."
     },
     "friday": {
       "id": "03-fri-gimik",
@@ -38,7 +40,8 @@
       "copy_anchor": "Bring the barkada",
       "mandatory_cta": "Tables are filling up. Come in now.",
       "mandatory_elements": ["barkada/group framing", "FOMO element", "address", "closing time"],
-      "fomo_elements": ["Friday Special callout", "sold-out reference from last week"]
+      "fomo_elements": ["Friday Special callout", "sold-out reference from last week"],
+      "canva_prompt": "Pares restaurant Instagram social post, Clark Freeport Zone Pampanga. Barkada (Filipino friend group) dining together — full tables, happy people, lively restaurant energy. Warm restaurant lighting, life and movement visible. Dark background, gold text accents. Friday night gimik vibes."
     }
   }
 }
