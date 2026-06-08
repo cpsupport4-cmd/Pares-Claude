@@ -1,0 +1,44 @@
+{
+  "slots": {
+    "monday": {
+      "id": "01-mon-hunger",
+      "name": "Monday Hunger",
+      "drop_time_pht": "11:00",
+      "day_number": 1,
+      "goal": "Start-of-week appetite trigger. Catches people planning their first big meal of the week.",
+      "assets_folder": "monday-hunger",
+      "visual_requirements": "Steaming bowl close-up or combo shot (pares bowl + garlic rice + soup). Must show steam, warmth, rich brown broth color.",
+      "visual_scoring_rubric": "10: hot steaming food, tight close-up, warm lighting, rich color. 7: good food shot, no steam. 4: food visible but wide/distant. 1: people/crowd shot with no food focus.",
+      "copy_anchor": "Start the week right",
+      "mandatory_cta": "Come in for lunch today!",
+      "mandatory_elements": ["anchor: start the week right", "mandatory CTA", "address", "operating hours"]
+    },
+    "wednesday": {
+      "id": "02-wed-cravings",
+      "name": "Cravings Wednesday",
+      "drop_time_pht": "10:30",
+      "day_number": 3,
+      "goal": "Midweek lunch push. Hit people right before they decide where to eat.",
+      "assets_folder": "wednesday-cravings",
+      "visual_requirements": "Close-up food visual (steam, color, texture) OR authentic BTS kitchen prep shot (ladling broth, plating, hands at work).",
+      "visual_scoring_rubric": "10: extreme food close-up with steam/texture OR authentic kitchen action. 7: good food shot without steam. 4: food visible but not detailed. 1: generic wide shot.",
+      "copy_anchor": "Midweek craving",
+      "mandatory_cta": "Come in today!",
+      "mandatory_elements": ["craving-forward hook", "BTS or food detail angle", "mandatory CTA", "address", "operating hours"]
+    },
+    "friday": {
+      "id": "03-fri-gimik",
+      "name": "Gimik Friday",
+      "drop_time_pht": "17:00",
+      "day_number": 5,
+      "goal": "Weekend crowd push. Capture barkada groups choosing where to go tonight.",
+      "assets_folder": "friday-gimik",
+      "visual_requirements": "Energy visual — full tables, crowd, staff at work, barkada groups eating together. Must show PEOPLE and LIFE.",
+      "visual_scoring_rubric": "10: packed room with barkada groups, energy visible. 7: some people visible, partial crowd. 4: one or two people only. 1: empty restaurant or food-only shot.",
+      "copy_anchor": "Bring the barkada",
+      "mandatory_cta": "Tables are filling up. Come in now.",
+      "mandatory_elements": ["barkada/group framing", "FOMO element", "address", "closing time"],
+      "fomo_elements": ["Friday Special callout", "sold-out reference from last week"]
+    }
+  }
+}

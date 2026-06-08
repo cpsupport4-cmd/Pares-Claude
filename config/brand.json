@@ -1,0 +1,62 @@
+{
+  "restaurant": {
+    "name": "Pares",
+    "address": "Clark Center, Bertaphil III, Clark Freeport Zone, Pampanga",
+    "operating_hours": "10:00 AM - 10:00 PM",
+    "closing_time": "10:00 PM",
+    "instagram_handle": "@[PARES_IG_HANDLE]"
+  },
+  "voice": {
+    "tone": "Warm, appetite-first, community-forward. Filipino-English mix encouraged. Never corporate or salesy.",
+    "max_caption_lines": 2,
+    "style_notes": "Sensory language preferred — heat, steam, texture, smell. Short punchy sentences."
+  },
+  "banned_phrases": [
+    "best in town",
+    "limited time",
+    "order now",
+    "DM to reserve",
+    "book now",
+    "book a table",
+    "don't miss out",
+    "click the link",
+    "must try",
+    "level up",
+    "sarap guaranteed",
+    "number one",
+    "transform",
+    "life-changing"
+  ],
+  "hashtags": {
+    "brand_anchors": ["#Pares", "#ParesPH", "#ParesLovers", "#ClarkPampanga"],
+    "food_general": [
+      "#PinoyFood", "#FilipinoCuisine", "#Kainan", "#PinoyEats",
+      "#BeefPares", "#LutongPinoy", "#Ulam", "#FoodPH",
+      "#PinoyFoodie", "#Kain", "#SarapNaMeal"
+    ],
+    "local": [
+      "#ClarkFreeportZone", "#ClarkPhilippines", "#PampangaEats",
+      "#PampangaFood", "#AngelesCity", "#EatLocalPH", "#PHFoodScene"
+    ],
+    "by_slot": {
+      "monday": [
+        "#MondayMeal", "#MondayKain", "#LunchGoals", "#StartTheWeek",
+        "#MondayVibes", "#HotBowl", "#LunchTime"
+      ],
+      "wednesday": [
+        "#HumpDay", "#WednesdayMeal", "#MidWeekKain", "#FoodPrep",
+        "#BTSFood", "#KitchenLife", "#FreshFood"
+      ],
+      "friday": [
+        "#FridayNight", "#Barkada", "#FridayGimik", "#WeekendVibes",
+        "#TGIF", "#BarkadaGoals", "#FridayEats", "#GimikNight"
+      ]
+    },
+    "rotation": {
+      "anchors": 4,
+      "food_general": 5,
+      "local": 2,
+      "slot": 4
+    }
+  }
+}
