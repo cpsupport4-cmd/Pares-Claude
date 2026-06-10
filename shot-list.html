@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pares — Content Shot List</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #faf8f5;
+      color: #1a1a1a;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      max-width: 860px;
+      margin: 0 auto 2.5rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #1a1a1a;
+    }
+
+    header p {
+      margin-top: 0.4rem;
+      color: #666;
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #e8f0fe;
+      color: #3b5bdb;
+      border-radius: 999px;
+      padding: 0.2rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-top: 0.75rem;
+    }
+
+    .slot {
+      max-width: 860px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .slot-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    .slot-header h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .slot-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 0.2rem 0.65rem;
+    }
+
+    .monday .slot-tag  { background: #fff3cd; color: #856404; }
+    .wednesday .slot-tag { background: #d1ecf1; color: #0c5460; }
+    .friday .slot-tag  { background: #f8d7da; color: #721c24; }
+
+    .monday   .slot-header h2 { color: #856404; }
+    .wednesday .slot-header h2 { color: #0c5460; }
+    .friday   .slot-header h2 { color: #721c24; }
+
+    .drop-time {
+      margin-left: auto;
+      font-size: 0.8rem;
+      color: #888;
+      font-weight: 500;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      position: relative;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .card-num {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      min-width: 52px;
+    }
+
+    .type-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 0.15rem 0.55rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .pill-photo   { background: #e9ecef; color: #495057; }
+    .pill-video   { background: #d0ebff; color: #1864ab; }
+    .pill-either  { background: #e5dbff; color: #5f3dc4; }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      line-height: 1.3;
+    }
+
+    .card-desc {
+      font-size: 0.82rem;
+      color: #555;
+      line-height: 1.55;
+    }
+
+    .card-feel {
+      margin-top: 0.55rem;
+      font-size: 0.78rem;
+      font-style: italic;
+      color: #888;
+    }
+
+    .priority-box {
+      max-width: 860px;
+      margin: 0 auto 2.5rem;
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+    }
+
+    .priority-box h3 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #888;
+      margin-bottom: 0.85rem;
+    }
+
+    .priority-box ol {
+      padding-left: 1.2rem;
+    }
+
+    .priority-box li {
+      font-size: 0.9rem;
+      margin-bottom: 0.4rem;
+      line-height: 1.5;
+    }
+
+    .priority-box li strong { color: #1a1a1a; }
+
+    .rules-box {
+      max-width: 860px;
+      margin: 0 auto 3rem;
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+    }
+
+    .rules-box h3 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #888;
+      margin-bottom: 0.85rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 0.45rem 0.75rem;
+      background: #f5f5f5;
+      font-weight: 600;
+      color: #555;
+    }
+
+    td {
+      padding: 0.45rem 0.75rem;
+      border-top: 1px solid #f0f0f0;
+      vertical-align: top;
+      line-height: 1.5;
+    }
+
+    td:first-child { font-weight: 600; white-space: nowrap; }
+
+    .do   { color: #2d6a4f; }
+    .avoid { color: #9b2226; }
+
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #bbb;
+      padding-bottom: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Pares — Content Shot List</h1>
+  <p>Clark Center, Bertaphil III, Clark Freeport Zone, Pampanga</p>
+  <span class="badge">3-Day Framework: Monday · Wednesday · Friday</span>
+</header>
+
+<!-- ── MONDAY ─────────────────────────────────────────── -->
+<section class="slot monday">
+  <div class="slot-header">
+    <h2>Monday Hunger</h2>
+    <span class="slot-tag">MON</span>
+    <span class="drop-time">Drop: 11:00 AM PHT</span>
+  </div>
+  <p style="font-size:0.85rem;color:#666;margin-bottom:1rem;">
+    Goal: Make someone stop scrolling the moment they see it. Pure appetite trigger.
+  </p>
+  <div class="cards">
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Shot 01</span>
+        <span class="type-pill pill-photo">Photo</span>
+        <span style="margin-left:auto;font-size:0.7rem;color:#e67700;font-weight:700;">★ Priority</span>
+      </div>
+      <div class="card-title">Steaming Bowl Hero</div>
+      <div class="card-desc">45° front-facing at bowl height, 6–8 inches away. Bowl fills 80% of frame. Steam rises from center. Warm light hitting broth surface. No hands.</div>
+      <div class="card-feel">Feel: Immediate heat. Can't-wait hunger.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Shot 02</span>
+        <span class="type-pill pill-photo">Photo</span>
+      </div>
+      <div class="card-title">Broth Surface Close-Up</div>
+      <div class="card-desc">Directly overhead, 4–5 inches above broth. Broth fills the entire frame edge to edge — no rim visible. 2–3 fat droplets catching light, 2 pieces of beef.</div>
+      <div class="card-feel">Feel: Depth. Richness. A broth that took all day.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Shot 03</span>
+        <span class="type-pill pill-photo">Photo</span>
+      </div>
+      <div class="card-title">Full Combo Spread</div>
+      <div class="card-desc">45° from slightly above, 10–12 inches back. Horizontal — bowl center-left, garlic rice behind-right, soup front-right. Chopsticks or spoon at the edge.</div>
+      <div class="card-feel">Feel: Complete. A full meal. Worth the trip.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Shot 04</span>
+        <span class="type-pill pill-either">Photo / Video</span>
+      </div>
+      <div class="card-title">Beef Pull</div>
+      <div class="card-desc">Side angle at spoon level, 4–5 inches away. Tender beef being lifted from broth mid-pull, broth still dripping. Capture the moment broth is falling.</div>
+      <div class="card-feel">Feel: Tender. Irresistible. The exact moment before the first bite.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Shot 05</span>
+        <span class="type-pill pill-either">Photo / Video</span>
+      </div>
+      <div class="card-title">Bowl Arriving at Table</div>
+      <div class="card-desc">Directly overhead, 14–16 inches above. Both server hands visible at left and right edges, bowl centered, steam rising. No rings or watches on hands.</div>
+      <div class="card-feel">Feel: Being served. The anticipation of the first bite.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Video 01</span>
+        <span class="type-pill pill-video">Video 4–6s</span>
+        <span style="margin-left:auto;font-size:0.7rem;color:#e67700;font-weight:700;">★ Priority</span>
+      </div>
+      <div class="card-title">Steam Loop</div>
+      <div class="card-desc">Static camera — phone on a stable surface (cup, box, menu holder). 45° front-facing. Do not touch during capture. Fresh bowl, steam drifting naturally.</div>
+      <div class="card-feel">Feel: Heat. Freshness. Just cooked.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Video 02</span>
+        <span class="type-pill pill-video">Video 5–8s</span>
+      </div>
+      <div class="card-title">Broth Pour</div>
+      <div class="card-desc">Side angle on pot and bowl. Ladle dipping into the big pot, broth flowing in a steady stream into the bowl. Steam from both pot and bowl. Slow, deliberate pour.</div>
+      <div class="card-feel">Feel: Process. Care. The broth is everything.</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── WEDNESDAY ──────────────────────────────────────── -->
+<section class="slot wednesday">
+  <div class="slot-header">
+    <h2>Cravings Wednesday</h2>
+    <span class="slot-tag">WED</span>
+    <span class="drop-time">Drop: 10:30 AM PHT</span>
+  </div>
+  <p style="font-size:0.85rem;color:#666;margin-bottom:1rem;">
+    Goal: Hit people mid-scroll while they're deciding where to have lunch. Extreme food detail OR real kitchen action.
+  </p>
+  <div class="cards">
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Shot 06</span>
+        <span class="type-pill pill-photo">Photo</span>
+        <span style="margin-left:auto;font-size:0.7rem;color:#e67700;font-weight:700;">★ Priority</span>
+      </div>
+      <div class="card-title">Beef Texture Macro</div>
+      <div class="card-desc">45° close, side-lit, 2–3 inches from beef. 2–3 chunks of braised beef filling the frame. Light from the side — NOT directly above — to show fibers, color, sheen.</div>
+      <div class="card-feel">Feel: Quality. Slow-cooked. Falls apart.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Shot 07</span>
+        <span class="type-pill pill-photo">Photo</span>
+      </div>
+      <div class="card-title">Garlic Rice in Action</div>
+      <div class="card-desc">45° side angle, 5–6 inches away. Spoon mid-scoop, some grains airborne. Garlic bits visible throughout. Warm overhead light, slight sheen on rice.</div>
+      <div class="card-feel">Feel: Fresh. Just plated. Ready to eat.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Shot 08</span>
+        <span class="type-pill pill-either">Photo / Video</span>
+        <span style="margin-left:auto;font-size:0.7rem;color:#e67700;font-weight:700;">★ Priority</span>
+      </div>
+      <div class="card-title">The Ladle Pour (BTS)</div>
+      <div class="card-desc">Side angle at counter height, 8–10 inches from pot. Chef's forearm and ladle on the left, empty bowl on the right, broth mid-pour between them. Steam rising from pot mouth.</div>
+      <div class="card-feel">Feel: Craft. Routine done a thousand times. Expertise.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Shot 09</span>
+        <span class="type-pill pill-photo">Photo</span>
+      </div>
+      <div class="card-title">Plating Hands (BTS)</div>
+      <div class="card-desc">Directly overhead on the counter, 16–18 inches above. Both hands visible assembling the bowl — broth in, beef added, just before it's finished. Even kitchen light.</div>
+      <div class="card-feel">Feel: Attention to detail. Every bowl made with intention.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Shot 10</span>
+        <span class="type-pill pill-photo">Photo</span>
+      </div>
+      <div class="card-title">The Big Pot</div>
+      <div class="card-desc">Slightly above, 30° looking down into pot, 18–24 inches away. Large pot dominant in frame. Simmering broth surface, steam rising, ladle resting inside, pot rim visible.</div>
+      <div class="card-feel">Feel: Scale. This has been cooking for hours. This is real.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Shot 11</span>
+        <span class="type-pill pill-photo">Photo</span>
+      </div>
+      <div class="card-title">Beef on Board</div>
+      <div class="card-desc">45° from above, 10–12 inches. Cutting board fills frame. Sliced or whole braised beef showing interior color and texture. Chef's hands at the edge. Blurred or clean background.</div>
+      <div class="card-feel">Feel: Ingredient quality. Prep mastery.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Video 03</span>
+        <span class="type-pill pill-video">Video 8–12s</span>
+      </div>
+      <div class="card-title">Kitchen in Motion (BTS)</div>
+      <div class="card-desc">Wide static shot from a corner. Multiple staff visible — one ladling, one plating, one moving. Do NOT direct the staff — let them work. Real is the whole point.</div>
+      <div class="card-feel">Feel: This kitchen is alive. Real food, real effort.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Video 04</span>
+        <span class="type-pill pill-video">Video 3–5s</span>
+      </div>
+      <div class="card-title">Broth Ladle Slow-Mo</div>
+      <div class="card-desc">Side angle. Single ladle pour, captured at your phone's slowest slow-motion setting (0.5x or Slo-mo). Full arc — dip, lift, pour, last drops falling.</div>
+      <div class="card-feel">Feel: Texture. Richness. The moment everything comes together.</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── FRIDAY ─────────────────────────────────────────── -->
+<section class="slot friday">
+  <div class="slot-header">
+    <h2>Gimik Friday</h2>
+    <span class="slot-tag">FRI</span>
+    <span class="drop-time">Drop: 5:00 PM PHT</span>
+  </div>
+  <p style="font-size:0.85rem;color:#666;margin-bottom:1rem;">
+    Goal: This is the place to be tonight. Show the energy and make people feel FOMO.
+  </p>
+  <div class="cards">
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Shot 12</span>
+        <span class="type-pill pill-photo">Photo</span>
+        <span style="margin-left:auto;font-size:0.7rem;color:#e67700;font-weight:700;">★ Priority</span>
+      </div>
+      <div class="card-title">The Full House</div>
+      <div class="card-desc">Wide, from the doorway or just inside, looking into the restaurant. Every table occupied. People in foreground slightly blurred, full room behind. Existing lights only — no flash.</div>
+      <div class="card-feel">Feel: This place is packed. You need to be here.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Shot 13</span>
+        <span class="type-pill pill-photo">Photo</span>
+        <span style="margin-left:auto;font-size:0.7rem;color:#e67700;font-weight:700;">★ Priority</span>
+      </div>
+      <div class="card-title">Barkada at the Table</div>
+      <div class="card-desc">Eye-level, candid, 6–8 feet away. 3–5 people mid-meal or mid-laugh. Do NOT pose them. Shoot 10–15 frames while they're talking and pick the most natural one.</div>
+      <div class="card-feel">Feel: This is the barkada. This is Friday.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Shot 14</span>
+        <span class="type-pill pill-photo">Photo</span>
+      </div>
+      <div class="card-title">Pack Grupo Overhead</div>
+      <div class="card-desc">Directly overhead from standing height. 6+ servings spread across the table — Pack Anim or Pack Siyam. Hands and arms at the edges. Table surface barely visible. Abundance is the subject.</div>
+      <div class="card-feel">Feel: Feast. Worth it. Come in a group and eat like this.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Shot 15</span>
+        <span class="type-pill pill-photo">Photo</span>
+      </div>
+      <div class="card-title">The Serve Moment</div>
+      <div class="card-desc">Side angle, medium shot, 6–8 feet from table. Staff placing a bowl on the left, guests reacting on the right — leaning in, smiling, making space. Capture the exact moment the bowl touches the table.</div>
+      <div class="card-feel">Feel: Being taken care of. The excitement of food arriving.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Shot 16</span>
+        <span class="type-pill pill-photo">Photo</span>
+      </div>
+      <div class="card-title">The Toast</div>
+      <div class="card-desc">Low angle, lens at glass level, 4–5 inches away. 3–4 glasses raised together, edges touching or close. Food and people blurred behind. Low ambient — let the bokeh happen naturally.</div>
+      <div class="card-feel">Feel: Celebration. Friday. We made it.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Video 05</span>
+        <span class="type-pill pill-video">Video 8–10s</span>
+      </div>
+      <div class="card-title">Restaurant Pan</div>
+      <div class="card-desc">Wide, slow pan from left to right across the dining area. Start at one end, pan slowly to show all the full tables. Keep phone level. Slow wrist rotation or slow walk.</div>
+      <div class="card-feel">Feel: This is where Clark eats on Friday night.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="card-num">Video 06</span>
+        <span class="type-pill pill-video">Video 6–10s</span>
+      </div>
+      <div class="card-title">Barkada Candid</div>
+      <div class="card-desc">Eye-level, slight distance. Group of 3–5 eating together — talking, laughing, passing dishes. Don't tell them you're filming. Natural reactions only.</div>
+      <div class="card-feel">Feel: Joy. Belonging. This is what Friday looks like.</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── PRIORITY ───────────────────────────────────────── -->
+<div class="priority-box">
+  <h3>Priority — Shoot These First</h3>
+  <ol>
+    <li><strong>Monday</strong> → Shot 01 (Steaming Bowl Hero) + Video 01 (Steam Loop)</li>
+    <li><strong>Wednesday</strong> → Shot 08 (Ladle Pour BTS) + Shot 06 (Beef Texture Macro)</li>
+    <li><strong>Friday</strong> → Shot 13 (Barkada Candid) + Shot 12 (Full House)</li>
+  </ol>
+</div>
+
+<!-- ── RULES ──────────────────────────────────────────── -->
+<div class="rules-box">
+  <h3>General Capture Rules</h3>
+  <table>
+    <thead>
+      <tr>
+        <th></th>
+        <th class="do">Do</th>
+        <th class="avoid">Avoid</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Steam shots</td>
+        <td>Shoot immediately when food leaves the kitchen</td>
+        <td>Waiting — steam is gone in 30 seconds</td>
+      </tr>
+      <tr>
+        <td>Lighting</td>
+        <td>Warm restaurant overhead lights</td>
+        <td>Flash — kills broth color and flattens everything</td>
+      </tr>
+      <tr>
+        <td>Food angles</td>
+        <td>45° for depth and layering, overhead for spread shots</td>
+        <td>Eye level on food — shows nothing</td>
+      </tr>
+      <tr>
+        <td>People</td>
+        <td>Candid mid-action — eating, talking, laughing</td>
+        <td>Posed "look at the camera" shots</td>
+      </tr>
+      <tr>
+        <td>Background</td>
+        <td>Slightly blurred, shows restaurant context</td>
+        <td>Cluttered, distracting, or empty</td>
+      </tr>
+      <tr>
+        <td>Phone</td>
+        <td>Portrait mode for close food shots, clean the lens first</td>
+        <td>Digital zoom — physically move closer instead</td>
+      </tr>
+      <tr>
+        <td>Volume</td>
+        <td>Shoot 10–20 variations of each important shot</td>
+        <td>One attempt and moving on</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<footer>Pares — Clark Center, Bertaphil III, Clark Freeport Zone, Pampanga &nbsp;·&nbsp; 10:00 AM – 10:00 PM</footer>
+
+</body>
+</html>
