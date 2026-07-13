@@ -1,6 +1,6 @@
 ---
 name: produce-post
-description: Generate a complete post package for one slot (monday / wednesday / friday). Runs Manager → Designer → Copywriter → Canva in sequence. Outputs caption, hashtags, files, and 3 editable Canva drafts. Run when user says "produce post <slot>" or "generate <slot> post".
+description: Generate a complete post package for one slot (monday / wednesday / friday). Runs Manager → Designer → Copywriter → Design in sequence. Outputs caption, hashtags, files, 3 editable Canva AI drafts, and 2 fresh local HTML poster designs. Run when user says "produce post <slot>" or "generate <slot> post".
 ---
 
 # produce-post
@@ -11,11 +11,11 @@ Generates a ready-to-post Instagram package for one of the 3 content slots. Clau
 1. **Manager** — loads `config/strategy.json` + `config/brand.json`, defines the brief
 2. **Designer** — reads assets from `assets/<slot>/`, scores images with vision, picks the best
 3. **Copywriter** — writes caption + hashtags, runs banned-phrase check, writes output files
-4. **Canva** — generates 3 editable design drafts using the brand kit and slot prompt
+4. **Design** — always produces BOTH visual outputs: (a) 3 editable Canva AI drafts using the brand kit + slot prompt, and (b) 2 fresh local HTML poster designs rendered to PNG
 
 ## Required tools
 
-`Read`, `Write`, `Glob`, `Bash` (asset copy), Canva MCP: `generate-design`, `create-design-from-candidate`, `move-item-to-folder`
+`Read`, `Write`, `Glob`, `Bash` (asset copy + `node screenshot.js` for HTML→PNG via Puppeteer), Canva MCP: `generate-design`, `create-design-from-candidate`, `move-item-to-folder`
 
 ## Inputs
 
@@ -115,7 +115,15 @@ cp "assets/{assets_folder}/{filename}" "output/{week_string}-{slot}/selected_ass
 ```
 If Bash cp fails on Windows, use `Copy-Item` via PowerShell.
 
-### 7. Generate Canva drafts [Canva]
+### 7. Generate designs [Design]
+
+**Always produce BOTH visual outputs** — Canva AI drafts (Part A) and fresh local HTML posters (Part B). This is the standard; do not skip either unless the user explicitly says so.
+
+> **Optional fresh photo (Gemini):** A fresh photographic hero can be generated with `node generate-<slot>-*.js` (Gemini image gen) into `assets/<slot>/`. This currently requires a billing-enabled Gemini key — the free tier returns `429 RESOURCE_EXHAUSTED, limit: 0`. If it succeeds, use that photo as the asset; if it's quota-blocked, note it in `concept_note` and proceed with Parts A + B below.
+
+---
+
+#### Part A — Canva AI drafts
 
 Create 3 editable Canva design variants for this post.
 
@@ -172,6 +180,34 @@ Add the `canva_designs` array to the already-written `post_package.json`:
 ]
 ```
 
+---
+
+#### Part B — Fresh HTML posters
+
+Build **2 fresh, on-brand HTML poster designs** into the output folder, then render them to PNG.
+
+**7e. Write two `design-{n}.html` files** (1080×1350) using the Pares dark/warm/gold visual system:
+- **design-1** — centered warm-gradient hero: kicker rule, emoji row, big two-line headline (white + gold accent), sub-copy (first two caption lines), red pill CTA (exact `mandatory_cta`), footer with `PARES.` wordmark + address + hours.
+- **design-2** — asymmetric top "photo band" (radial-gradient stand-in + bokeh dots) with a red "Filling up fast"-style FOMO badge, headline anchored bottom-left, same sub-copy / CTA / footer.
+- Reuse the prior week's `output/*-{slot}/design-*.html` as the template; swap in the new headline (from `overlay_text`), sub-copy, and any special. Keep palette: bg `#0e0805`, gold `#ffb13b`/`#ffd27a`, red CTA `#ce1126→#e4561c`.
+
+**7f. Render to PNG** — write a `screenshot.js` (Puppeteer, headless, viewport 1080×1350, `deviceScaleFactor: 1`) that screenshots each `design-{n}.html` to `design-{n}.png`.
+
+> **Ask before rendering:** Per user preference, ALWAYS confirm before running the Puppeteer HTML→PNG conversion. If the user declines, keep the `.html` files and set each `png` to `null` in the package.
+
+**7g. Set the selected asset:** if PNGs were rendered, `cp design-1.png selected_asset.png` and point `asset.output_path` at it. If not rendered, leave `output_path: null` and set `asset.source_path` to `design-1.html`.
+
+**7h. Update `post_package.json`** with an `html_designs` array:
+
+```json
+"html_designs": [
+  { "index": 0, "html": "design-1.html", "png": "design-1.png", "style": "...", "is_primary": true },
+  { "index": 1, "html": "design-2.html", "png": "design-2.png", "style": "..." }
+]
+```
+
+(Set `"png": null` for any design not rendered.)
+
 ### 8. Report to user
 
 ```
@@ -194,6 +230,10 @@ Add the `canva_designs` array to the already-written `post_package.json`:
     v1 (primary): {edit_url_0}
     v2           : {edit_url_1}
     v3           : {edit_url_2}
+
+  HTML POSTERS ({png or html}):
+    design-1 (primary): {design-1 path}
+    design-2           : {design-2 path}
 
   STATUS   : {banned_phrase_check}
   OUTPUT   : output/{week_string}-{slot}/
@@ -227,6 +267,10 @@ Add the `canva_designs` array to the already-written `post_package.json`:
     { "index": 0, "design_id": "DAHL...", "edit_url": "https://canva.com/design/...", "is_primary": true },
     { "index": 1, "design_id": "DAHL...", "edit_url": "https://canva.com/design/..." },
     { "index": 2, "design_id": "DAHL...", "edit_url": "https://canva.com/design/..." }
+  ],
+  "html_designs": [
+    { "index": 0, "html": "design-1.html", "png": "design-1.png", "style": "...", "is_primary": true },
+    { "index": 1, "html": "design-2.html", "png": "design-2.png", "style": "..." }
   ]
 }
 ```
@@ -237,7 +281,8 @@ Add the `canva_designs` array to the already-written `post_package.json`:
 
 | Failure | Action |
 |---------|--------|
-| No assets in folder | FAIL — tell user which folder to add files to |
+| Gemini fresh-photo gen quota-blocked (429, limit 0) | Note in `concept_note`; still produce Canva + HTML designs (Parts A + B) |
+| No assets in folder | Not fatal — Parts A + B generate visuals without a sourced photo; note "generated" asset source |
 | Banned phrase in caption | Auto-revise until PASS — never ask user |
 | Config file missing | FAIL — tell user to check `config/` |
 | Image unreadable | Skip, warn user, continue with others |

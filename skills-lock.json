@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "skills": {
+    "image-enhancer": {
+      "source": "nexu-io/open-design",
+      "sourceType": "github",
+      "skillPath": "skills/image-enhancer/SKILL.md",
+      "computedHash": "eb2849d78d59dff92c42634130175cc5c9b1204a8a4303e62c7772fb86e27cc4"
+    },
+    "imagegen": {
+      "source": "nexu-io/open-design",
+      "sourceType": "github",
+      "skillPath": "skills/imagegen/SKILL.md",
+      "computedHash": "6fa7b7b176c40fcd4f935efe13478481cbe46ccc80e576ecfe76df31b1594ef5"
+    },
+    "imagen": {
+      "source": "nexu-io/open-design",
+      "sourceType": "github",
+      "skillPath": "skills/imagen/SKILL.md",
+      "computedHash": "e8466683398c5c5a06fe535f372f093453fc1c310720242f0caea96c026f2634"
+    },
+    "poster-hero": {
+      "source": "nexu-io/open-design",
+      "sourceType": "github",
+      "skillPath": "skills/poster-hero/SKILL.md",
+      "computedHash": "49ed8c15aa03f5da8d1c4066176838bc7bcf1542de239434dba6ae4ea1ce2b29"
+    }
+  }
+}
